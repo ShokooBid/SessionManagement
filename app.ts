@@ -2,7 +2,6 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import { SessionStore } from "./SessionStore";
 import { UserService } from "./service";
-import { error } from "console";
 import { Session } from "./Session";
 import { FileStore } from "./fileStore";
 import { User } from "./User";
@@ -32,7 +31,6 @@ app.post("/login", async (req, res) => {
   if (!user)
     res.render("login", { error: "Invalid credentials, please try again." });
   else {
-    //todo: remove one newdate
     const expiryDate = new Date(new Date().getTime() + 2 * 60 * 60 * 1000);
     const session = new Session(user.getUserId(), expiryDate);
     store.addSession(session);
@@ -44,11 +42,12 @@ app.post("/login", async (req, res) => {
 });
 
 app.get("/dashboard", async (req, res) => {
-  const sessionId = req.cookies["sid"];
+  const sessionId = req.cookies.sid as string;
   if (!sessionId) res.render("login");
   else {
     const user: User | undefined = await store.deserializeUser(sessionId);
     if (user) res.render("dashboard", { username: user.getUserName() });
+    else res.render("login");
   }
 });
 

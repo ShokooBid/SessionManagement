@@ -9,7 +9,7 @@ export class FileStore implements IStorable {
     return `./sessions/${sessionId}.json`;
   }
 
-  async add(session: Session): Promise<string> {
+    async add(session: Session): Promise<string> {
     const sessionFile = this.getFilePath(session.getSessionId());
     await fs.writeFile(sessionFile, JSON.stringify(session));
     return "Session saved successfully";
